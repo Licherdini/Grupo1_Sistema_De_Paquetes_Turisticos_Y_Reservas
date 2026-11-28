@@ -32,9 +32,6 @@ export class ModuloFacturacionComponent {
   private dialog = inject(MatDialog);
   private notificaciones = inject(MatSnackBar);
 
-  // Control de pestaña / vista activa
-  vistaActiva: 'admin' | 'cliente' = 'admin';
-
   // Filtro en tiempo real
   filtro: string = '';
 

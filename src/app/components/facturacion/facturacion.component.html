@@ -1,47 +1,30 @@
-<div class="container-fluid py-3">
-  <!-- CABECERA ESTILIZADA -->
-  <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
-    <app-icono nombre="tarjeta" class="text-primary fs-3" />
-    <div>
-      <h4 class="fw-bold mb-0 text-dark">Facturación y Comprobantes Electrónicos</h4>
-      <p class="text-muted small mb-0">Gestión de comprobantes de pago, clientes y estados de cobro.</p>
+<div class="container-fluid py-2">
+  <!-- FILTRO SUPERIOR EN TIEMPO REAL -->
+  <div class="row g-2 align-items-center mb-3">
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0">
+          <app-icono nombre="buscar" />
+        </span>
+        <input
+          type="text"
+          class="form-control border-start-0 ps-0"
+          [(ngModel)]="filtro"
+          placeholder="Filtrar facturas..."
+        />
+      </div>
+    </div>
+    <div class="col-auto">
+      <button
+        *ngIf="filtro"
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        (click)="filtro = ''"
+      >
+        Limpiar filtro
+      </button>
     </div>
   </div>
-
- 
-
-  <!-- Selector simple en la parte superior -->
-<div class="btn-group mb-3">
-  <button 
-    class="btn btn-sm" 
-    [class.btn-primary]="vistaActiva === 'admin'"
-    [class.btn-outline-primary]="vistaActiva !== 'admin'"
-    (click)="vistaActiva = 'admin'">
-    Vista Administrador (CRUD)
-  </button>
-
-  <button 
-    class="btn btn-sm" 
-    [class.btn-primary]="vistaActiva === 'cliente'"
-    [class.btn-outline-primary]="vistaActiva !== 'cliente'"
-    (click)="vistaActiva = 'cliente'">
-    Vista Cliente (Vouchers / Reseñas)
-  </button>
-</div>
-
-<!-- VISTA ADMINISTRADOR -->
-<div *ngIf="vistaActiva === 'admin'">
-  <!-- Aquí va tu tabla y el filtro CRUD -->
-</div>
-
-<!-- VISTA CLIENTE -->
-<div *ngIf="vistaActiva === 'cliente'">
-  <!-- Aquí van los comprobantes y valoraciones del cliente -->
-</div>
-
-
-
-
 
   <!-- Mensaje de notificación / retroalimentación -->
   @if (facturacionService.mensajeNotificacion()) {

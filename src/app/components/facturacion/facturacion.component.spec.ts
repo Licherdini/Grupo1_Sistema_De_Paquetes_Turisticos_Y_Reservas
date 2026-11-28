@@ -28,14 +28,6 @@ describe('ModuloFacturacionComponent (Módulo 5: Facturación)', () => {
     expect(componente).toBeTruthy();
   });
 
-  it('debe iniciar en vista administrador y permitir cambiar a vista cliente', () => {
-    const { componente } = crear();
-    expect(componente.vistaActiva).toBe('admin');
-
-    componente.vistaActiva = 'cliente';
-    expect(componente.vistaActiva).toBe('cliente');
-  });
-
   it('debe listar las facturas iniciales del servicio', () => {
     const { componente } = crear();
     expect(componente.facturas.length).toBeGreaterThanOrEqual(3);
