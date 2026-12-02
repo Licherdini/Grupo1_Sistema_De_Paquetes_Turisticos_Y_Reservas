@@ -10,7 +10,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
@@ -38,7 +38,7 @@ export interface BorradorCupon {
 @Component({
   selector: 'app-promociones-cupones',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconoComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconoComponent],
   templateUrl: './promociones-cupones.component.html',
   styleUrl: './promociones-cupones.component.css'
 })

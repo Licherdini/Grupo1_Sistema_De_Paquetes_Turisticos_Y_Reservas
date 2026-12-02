@@ -15,7 +15,16 @@ import {
   MatDialogTitle,
   MAT_DIALOG_DATA
 } from '@angular/material/dialog';
-import { PaqueteCotizable, PreReserva, ReservasService } from '../../../services/reservas.service';
+import {
+  EstadoReserva,
+  MAXIMO_PASAJEROS,
+  PaqueteCotizable,
+  PreReserva,
+  ReservasService,
+  Temporada,
+  calcularDesglose,
+  tarifaDeTemporada
+} from '../../../services/reservas.service';
 
 export interface DialogDataReserva {
   reserva: PreReserva;
@@ -33,8 +42,8 @@ export class ReservasEditDialogComponent {
   public readonly data: DialogDataReserva = inject(MAT_DIALOG_DATA);
   public readonly reservasService = inject(ReservasService);
 
-  readonly temporadas: Array<'Baja' | 'Media' | 'Alta'> = ['Baja', 'Media', 'Alta'];
-  readonly estados: Array<'Confirmada' | 'Pendiente' | 'Modificada'> = ['Confirmada', 'Pendiente', 'Modificada'];
+  readonly temporadas: Temporada[] = ['Baja', 'Media', 'Alta'];
+  readonly estados: EstadoReserva[] = ['Confirmada', 'Pendiente', 'Modificada'];
 
   // Copia de edición (borrador) con los datos actuales
   public borrador: PreReserva = { ...this.data.reserva };
@@ -56,17 +65,37 @@ export class ReservasEditDialogComponent {
     }
   }
 
-  obtenerFactorTemporada(): number {
-    if (this.borrador.temporada === 'Baja') return 0.9;
-    if (this.borrador.temporada === 'Alta') return 1.2;
-    return 1.0;
+  // El cupón que ya tenía la reserva conserva su descuento aunque haya expirado
+  get cuponInvalido(): boolean {
+    const codigo = this.borrador.cuponCodigo.trim().toUpperCase();
+    return (
+      codigo !== '' &&
+      codigo !== this.data.reserva.cuponCodigo &&
+      this.reservasService.descuentoDeCupon(codigo) === null
+    );
+  }
+
+  onCuponChange(): void {
+    const codigo = this.borrador.cuponCodigo.trim().toUpperCase();
+    if (codigo === '') {
+      this.borrador.descuentoPct = 0;
+    } else if (codigo === this.data.reserva.cuponCodigo) {
+      this.borrador.descuentoPct = this.data.reserva.descuentoPct;
+    } else {
+      this.borrador.descuentoPct = this.reservasService.descuentoDeCupon(codigo) ?? 0;
+    }
+    this.recalcularTotal();
   }
 
   recalcularTotal(): void {
     const pkg = this.paqueteActual;
     if (!pkg) return;
-    const pax = Math.max(1, Number(this.borrador.pasajeros) || 1);
-    this.borrador.total = Math.round(pkg.precioBase * pax * this.obtenerFactorTemporada());
+    this.borrador.total = calcularDesglose(
+      tarifaDeTemporada(pkg, this.borrador.temporada),
+      this.borrador.adicionalesPorPersona,
+      this.borrador.pasajeros,
+      this.borrador.descuentoPct
+    ).total;
   }
 
   get formularioValido(): boolean {
@@ -74,14 +103,16 @@ export class ReservasEditDialogComponent {
       this.borrador.cliente.trim().length >= 3 &&
       this.borrador.fechaSalida.trim().length > 0 &&
       this.borrador.pasajeros >= 1 &&
-      this.borrador.pasajeros <= 20
+      this.borrador.pasajeros <= MAXIMO_PASAJEROS &&
+      !this.cuponInvalido
     );
   }
 
   guardar(): void {
     if (!this.formularioValido) return;
-    this.recalcularTotal();
     this.borrador.cliente = this.borrador.cliente.trim().toUpperCase();
+    this.borrador.cuponCodigo = this.borrador.cuponCodigo.trim().toUpperCase();
+    this.recalcularTotal();
     this.dialogRef.close(this.borrador);
   }
 

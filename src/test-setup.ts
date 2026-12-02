@@ -5,4 +5,5 @@ import { afterEach } from 'vitest';
 // ninguna deje una sesión abierta que haga fallar a otra
 afterEach(() => {
   sessionStorage.clear();
+  localStorage.clear();
 });

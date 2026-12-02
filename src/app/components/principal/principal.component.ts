@@ -1,7 +1,7 @@
 /* ==========================================================================
    ARCHIVO: src/app/components/principal/principal.component.ts
    FUNCIÓN: Página principal de AndesTravel UG tras iniciar sesión. Muestra el
-            banner y las tarjetas de los 5 módulos; cada tarjeta navega a la URL
+            banner y las tarjetas de los 6 módulos; cada tarjeta navega a la URL
             de su módulo (el catálogo vive en ModulosService).
    ========================================================================== */
 
@@ -21,7 +21,7 @@ import { ModuloGrupo, ModulosService } from '../../services/modulos.service';
   styleUrl: './principal.component.css'
 })
 export class PrincipalComponent {
-  // Los 5 módulos vienen de ModulosService (fuente única).
+  // Los 6 módulos vienen de ModulosService (fuente única).
   // Cuando terminen su módulo, cambien SOLO el estado de su línea allí.
   modulosGrupo: ModuloGrupo[];
 

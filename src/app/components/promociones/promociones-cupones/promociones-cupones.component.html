@@ -23,6 +23,7 @@
   <div class="d-flex align-items-center gap-2">
     <app-icono nombre="check" />
     <span>Cupón <strong>{{ cuponAplicado.codigo }}</strong> (-{{ cuponAplicado.descuento }}% OFF) activado para cotizaciones.</span>
+    <a class="alert-link" routerLink="/cotizaciones/cotizador" [queryParams]="{ cupon: cuponAplicado.codigo }">Ir al cotizador</a>
   </div>
   <button type="button" class="btn-close btn-close-sm" aria-label="Cerrar aviso" (click)="cerrarAviso()"></button>
 </div>

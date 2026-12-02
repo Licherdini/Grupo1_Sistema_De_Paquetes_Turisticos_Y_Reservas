@@ -100,6 +100,7 @@
           <td>
             <div>{{ reserva.paqueteNombre }}</div>
             <small class="text-muted">Salida: {{ reserva.fechaSalida }} ({{ reserva.temporada }})</small>
+            <small class="d-block text-success" *ngIf="reserva.cuponCodigo">Cupón {{ reserva.cuponCodigo }} (-{{ reserva.descuentoPct }} %)</small>
           </td>
 
           <td class="text-center">
@@ -126,6 +127,15 @@
           <!-- BOTONES DE ACCIÓN (UPDATE / DELETE) -->
           <td class="text-end">
             <div class="d-flex justify-content-end gap-1">
+              <button
+                type="button"
+                class="btn btn-sm btn-primary fw-semibold d-inline-flex align-items-center gap-1"
+                [attr.aria-label]="'Facturar reserva ' + reserva.codigo"
+                (click)="facturar(reserva)"
+              >
+                <app-icono nombre="tarjeta" />
+                Facturar
+              </button>
               <button
                 type="button"
                 class="btn btn-sm btn-outline-dark fw-semibold d-inline-flex align-items-center gap-1"

@@ -43,6 +43,11 @@ export class HeaderComponent {
     this.router.navigate(['/login']);
   }
 
+  irAAcercaDe(): void {
+    this.cerrarMenu();
+    this.router.navigate(['/acerca-de']);
+  }
+
   salirDelSistema(): void {
     this.cerrarMenu();
     this.authService.cerrarSesion();

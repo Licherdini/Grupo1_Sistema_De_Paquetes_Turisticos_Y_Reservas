@@ -1,5 +1,5 @@
 <h2 mat-dialog-title class="dialogo-titulo">
-  Modificar factura: {{ datos.idFactura }}
+  {{ datos ? 'Modificar factura: ' + datos.idFactura : 'Nueva factura' }}
 </h2>
 
 <mat-dialog-content>
@@ -51,6 +51,12 @@
           <option *ngFor="let opcion of estados" [value]="opcion">{{ opcion }}</option>
         </select>
       </div>
+      <div class="col-12">
+        <label for="dlgMetodo" class="form-label small fw-semibold">Método de pago</label>
+        <select id="dlgMetodo" name="metodoPago" class="form-select" [(ngModel)]="metodoPago">
+          <option *ngFor="let opcion of metodos" [value]="opcion">{{ opcion }}</option>
+        </select>
+      </div>
     </div>
   </form>
 </mat-dialog-content>
@@ -65,6 +71,6 @@
     class="btn btn-dark btn-sm fw-semibold px-3"
     [disabled]="!formularioValido"
   >
-    Guardar cambios
+    {{ datos ? 'Guardar cambios' : 'Emitir factura' }}
   </button>
 </mat-dialog-actions>

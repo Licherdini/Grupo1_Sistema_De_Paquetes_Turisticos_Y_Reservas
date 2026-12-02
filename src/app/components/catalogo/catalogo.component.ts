@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { IconoComponent } from '../compartido/icono/icono.component';
 import { CatalogoEditDialogComponent } from './catalogo-edit-dialog/catalogo-edit-dialog.component';
@@ -25,6 +26,7 @@ export type VistaCatalogo = 'lista' | 'itinerario';
 export class ModuloCatalogoComponent {
   private readonly dialog = inject(MatDialog);
   private readonly catalogo = inject(CatalogoService);
+  private readonly router = inject(Router);
 
   readonly regiones: RegionEcuador[] = REGIONES;
   readonly paquetes = this.catalogo.paquetes;
@@ -87,6 +89,11 @@ export class ModuloCatalogoComponent {
   verItinerario(paquete: PaqueteTuristico): void {
     this.paqueteActivo.set(paquete);
     this.vista.set('itinerario');
+  }
+
+  // Envía el paquete precargado al cotizador (Módulo 4)
+  cotizar(paquete: PaqueteTuristico): void {
+    this.router.navigate(['/cotizaciones', 'cotizador'], { queryParams: { paquete: paquete.id } });
   }
 
   abrirNuevo(): void {

@@ -40,7 +40,7 @@
           (ngModelChange)="onPaqueteChange()"
         >
           @for (pkg of paquetes; track pkg.id) {
-            <option [value]="pkg.id">{{ pkg.nombre }}</option>
+            <option [ngValue]="pkg.id">{{ pkg.nombre }}</option>
           }
         </select>
       </div>
@@ -68,9 +68,9 @@
           [(ngModel)]="borrador.temporada"
           (ngModelChange)="recalcularTotal()"
         >
-          <option value="Baja">Temporada Baja (-10% desc.)</option>
+          <option value="Baja">Temporada Baja (tarifa reducida)</option>
           <option value="Media">Temporada Media (Tarifa base)</option>
-          <option value="Alta">Temporada Alta (+20% recargo)</option>
+          <option value="Alta">Temporada Alta (tarifa con recargo)</option>
         </select>
       </div>
 
@@ -100,11 +100,25 @@
         </select>
       </div>
 
+      <!-- Cupón de descuento (Módulo 6) -->
+      <div class="col-12">
+        <label for="dlgCupon" class="form-label small fw-semibold">Cupón de descuento (opcional)</label>
+        <input
+          id="dlgCupon"
+          name="cuponCodigo"
+          type="text"
+          class="form-control text-uppercase"
+          [(ngModel)]="borrador.cuponCodigo"
+          (ngModelChange)="onCuponChange()"
+        />
+        <small class="text-danger d-block mt-1" *ngIf="cuponInvalido">El cupón no existe o está expirado.</small>
+      </div>
+
       <!-- Total estimado (USD) -->
       <div class="col-12">
         <label class="form-label small fw-semibold">Total estimado de la reserva</label>
         <div class="p-2 px-3 rounded-2 bg-light border d-flex justify-content-between align-items-center">
-          <span class="small text-muted">Monto total calculado (USD):</span>
+          <span class="small text-muted">Total con descuento e impuestos (USD):</span>
           <span class="fs-5 fw-bold text-success">${{ borrador.total | number: '1.2-2' }}</span>
         </div>
       </div>

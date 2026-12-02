@@ -12,7 +12,7 @@
             Todos los datos residen en ProveedoresService.
    ========================================================================== */
 
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -62,8 +62,8 @@ export class ProveedoresDirectorioComponent {
   mostrarFormulario: boolean = false;
   nuevoProveedor: BorradorProveedor = this.crearBorrador();
 
-  // Filtrado computado en tiempo real (Signals)
-  proveedoresFiltrados = computed(() => {
+  // Filtrado en tiempo real. Es un método porque los filtros no son signals
+  proveedoresFiltrados(): ConvenioProveedor[] {
     const texto = this.filtroTexto.trim().toLowerCase();
     return this.svc.proveedores().filter((p) => {
       const coincideTexto =
@@ -76,7 +76,7 @@ export class ProveedoresDirectorioComponent {
       const coincideEstado = this.filtroEstado === 'Todos' || p.estado === this.filtroEstado;
       return coincideTexto && coincideCiudad && coincideTipo && coincideEstado;
     });
-  });
+  }
 
   limpiarFiltro(): void {
     this.filtroTexto = '';

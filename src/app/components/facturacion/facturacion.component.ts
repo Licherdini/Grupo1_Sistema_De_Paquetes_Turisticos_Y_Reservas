@@ -3,12 +3,13 @@
    FUNCIÓN: Módulo 5 (Danny Guaman). Facturación, Pagos y Reseñas.
             Gestión de comprobantes y facturas con Angular Material,
             señales (signals), diálogo de edición, diálogo de confirmación
-            y alternancia entre Vista Administrador y Vista Cliente.
+            y creación de facturas. Sección /facturacion/facturas.
    ========================================================================== */
 
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
@@ -23,7 +24,7 @@ import { FacturacionDialogoComponent } from './facturacion-dialogo/facturacion-d
 @Component({
   selector: 'app-modulo-facturacion',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconoComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconoComponent],
   templateUrl: './facturacion.component.html',
   styleUrl: './facturacion.component.css'
 })
@@ -56,6 +57,25 @@ export class ModuloFacturacionComponent {
   }
 
   readonly rastrearPorId = (_indice: number, item: Factura): string => item.idFactura;
+
+  // Crear una factura nueva con el mismo diálogo (sin datos)
+  abrirNueva(): void {
+    this.dialog
+      .open<FacturacionDialogoComponent, null, Factura | null>(FacturacionDialogoComponent, {
+        width: '560px',
+        maxWidth: '95vw',
+        disableClose: true,
+        panelClass: 'dialogo-vidrio',
+        data: null
+      })
+      .afterClosed()
+      .subscribe(resultado => {
+        if (resultado) {
+          const nueva = this.facturacionService.crearFactura(resultado);
+          this.notificaciones.open(`Factura "${nueva.idFactura}" emitida.`, 'Cerrar', { duration: 4000, panelClass: ['snack-exito'] });
+        }
+      });
+  }
 
   // Modificar registro mediante diálogo modal
   abrirModificar(factura: Factura): void {

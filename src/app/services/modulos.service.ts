@@ -1,7 +1,7 @@
 /* ==========================================================================
    ARCHIVO: src/app/services/modulos.service.ts
    TEORÍA DEL CURSO: Servicio para compartir datos entre los componentes
-   FUNCIÓN: Fuente única de los 5 módulos (título, responsable, estado, URL y
+   FUNCIÓN: Fuente única de los 6 módulos (título, responsable, estado, URL y
             secciones del submenú). La usan la Página Principal (tarjetas)
             Cuando terminen su módulo, cambia SOLO su línea.
    ========================================================================== */
@@ -52,7 +52,7 @@ export class ModulosService {
       responsable: 'Angie Lopez Mena',
       icono: 'brujula',
       descripcion: 'Destinos por regiones del Ecuador, itinerarios, cupos y tarifas base.',
-      estado: 'En bosquejo',
+      estado: 'Funcional',
       secciones: []
     },
     {
@@ -89,7 +89,11 @@ export class ModulosService {
       icono: 'tarjeta',
       descripcion: 'Comprobantes electrónicos, registro de abonos y calificación post-viaje.',
       estado: 'Funcional',
-      secciones: []
+      secciones: [
+        { ruta: 'facturas', etiqueta: 'Facturas' },
+        { ruta: 'comprobantes', etiqueta: 'Comprobantes' },
+        { ruta: 'resenas', etiqueta: 'Reseñas' }
+      ]
     },
     {
       id: 6,

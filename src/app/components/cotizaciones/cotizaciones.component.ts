@@ -1,9 +1,17 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { PaqueteCotizable, ReservasService } from '../../services/reservas.service';
+import {
+  DesgloseCotizacion,
+  MAXIMO_PASAJEROS,
+  PaqueteCotizable,
+  ReservasService,
+  Temporada,
+  calcularDesglose,
+  tarifaDeTemporada
+} from '../../services/reservas.service';
 
 export interface ServicioAdicional {
   id: string;
@@ -49,61 +57,69 @@ export class ModuloCotizacionesComponent {
   ];
 
   nombreCliente: string = 'Cliente Corporativo UG';
-  paqueteIdSeleccionado: string = 'PKG-GAL-01';
+  paqueteIdSeleccionado: number = 1;
   fechaSalida: string = '2026-12-15';
-  temporadaSeleccionada: 'Baja' | 'Media' | 'Alta' = 'Media';
+  temporadaSeleccionada: Temporada = 'Media';
   pasajeros: number = 2;
+  cuponCodigo: string = '';
 
   constructor(
     private router: Router,
     public authService: AuthService,
-    public reservasService: ReservasService
-  ) {}
+    public reservasService: ReservasService,
+    route: ActivatedRoute
+  ) {
+    // El catálogo envía ?paquete=ID y la tabla de cupones ?cupon=CODIGO
+    const paquete = Number(route.snapshot.queryParamMap.get('paquete'));
+    this.paqueteIdSeleccionado = paquete || (this.paquetesDisponibles[0]?.id ?? 0);
+    this.cuponCodigo = route.snapshot.queryParamMap.get('cupon') ?? '';
+  }
 
   get paquetesDisponibles(): PaqueteCotizable[] {
     return this.reservasService.paquetes();
   }
 
-  get paqueteSeleccionado(): PaqueteCotizable {
+  get paqueteSeleccionado(): PaqueteCotizable | undefined {
     return (
-      this.reservasService.paquetes().find((p) => p.id === this.paqueteIdSeleccionado) ??
-      this.reservasService.paquetes()[0]
+      this.paquetesDisponibles.find((p) => p.id === this.paqueteIdSeleccionado) ??
+      this.paquetesDisponibles[0]
     );
   }
 
   cambiarPasajeros(delta: number): void {
     const nuevoValor = (Number(this.pasajeros) || 1) + delta;
-    if (nuevoValor >= 1 && nuevoValor <= 20) {
+    if (nuevoValor >= 1 && nuevoValor <= MAXIMO_PASAJEROS) {
       this.pasajeros = nuevoValor;
     }
   }
 
-  obtenerFactorTemporada(): number {
-    if (this.temporadaSeleccionada === 'Baja') {
-      return 0.9;
-    }
-    if (this.temporadaSeleccionada === 'Alta') {
-      return 1.2;
-    }
-    return 1.0;
+  tarifaPorPasajero(): number {
+    const paquete = this.paqueteSeleccionado;
+    return paquete ? tarifaDeTemporada(paquete, this.temporadaSeleccionada) : 0;
   }
 
-  calcularSubtotalPaquete(): number {
-    const cantidad = Math.max(1, Number(this.pasajeros) || 0);
-    return this.paqueteSeleccionado.precioBase * cantidad * this.obtenerFactorTemporada();
-  }
-
-  calcularSubtotalAdicionales(): number {
-    const cantidad = Math.max(1, Number(this.pasajeros) || 0);
-    const costoAdicionalPersona = this.serviciosAdicionales
+  adicionalesPorPersona(): number {
+    return this.serviciosAdicionales
       .filter((item) => item.seleccionado)
       .reduce((acum, item) => acum + item.costoPorPersona, 0);
-
-    return costoAdicionalPersona * cantidad;
   }
 
-  calcularTotal(): number {
-    return this.calcularSubtotalPaquete() + this.calcularSubtotalAdicionales();
+  // Descuento del cupón escrito (0 si está vacío o no es válido)
+  descuentoCupon(): number {
+    return this.reservasService.descuentoDeCupon(this.cuponCodigo) ?? 0;
+  }
+
+  cuponInvalido(): boolean {
+    return this.cuponCodigo.trim() !== '' && this.reservasService.descuentoDeCupon(this.cuponCodigo) === null;
+  }
+
+  desglose(): DesgloseCotizacion {
+    return calcularDesglose(
+      this.tarifaPorPasajero(),
+      this.adicionalesPorPersona(),
+      this.pasajeros,
+      this.descuentoCupon()
+    );
   }
 
   formularioValido(): boolean {
@@ -112,28 +128,30 @@ export class ModuloCotizacionesComponent {
       this.nombreCliente.trim().length >= 3 &&
       this.fechaSalida.trim().length > 0 &&
       cantidad >= 1 &&
-      cantidad <= this.paqueteSeleccionado.cuposDisponibles
+      cantidad <= (this.paqueteSeleccionado?.cuposDisponibles ?? 0) &&
+      !this.cuponInvalido()
     );
   }
 
   generarPreReserva(): void {
-    if (!this.formularioValido()) {
+    const paquete = this.paqueteSeleccionado;
+    if (!paquete || !this.formularioValido()) {
       return;
     }
 
-    const paquete = this.paqueteSeleccionado;
-    const cantidad = Number(this.pasajeros);
-
-    this.reservasService.registrarReserva({
-      cliente: this.nombreCliente.trim(),
+    const reserva = this.reservasService.registrarReserva({
+      cliente: this.nombreCliente,
       paqueteId: paquete.id,
       fechaSalida: this.fechaSalida,
       temporada: this.temporadaSeleccionada,
-      pasajeros: cantidad,
-      total: this.calcularTotal()
+      pasajeros: Number(this.pasajeros),
+      adicionalesPorPersona: this.adicionalesPorPersona(),
+      cuponCodigo: this.cuponCodigo
     });
 
-    this.router.navigate(['/cotizaciones/reservas']);
+    if (reserva) {
+      this.router.navigate(['/cotizaciones/reservas']);
+    }
   }
 
   irAListadoReservas(): void {
@@ -143,6 +161,7 @@ export class ModuloCotizacionesComponent {
   limpiarCotizacion(): void {
     this.pasajeros = 2;
     this.temporadaSeleccionada = 'Media';
+    this.cuponCodigo = '';
     this.serviciosAdicionales.forEach((s) => (s.seleccionado = s.id === 'ADD-SEG'));
   }
 }

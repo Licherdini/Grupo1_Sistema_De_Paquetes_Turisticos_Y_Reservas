@@ -150,6 +150,18 @@ export class CatalogoService {
     this.guardar();
   }
 
+  // Bloquea (cantidad positiva) o libera (cantidad negativa) cupos. Lo usa el Módulo 4.
+  ajustarCupos(id: number, cantidad: number): void {
+    this.paquetes.update((lista) =>
+      lista.map((p) =>
+        p.id === id
+          ? { ...p, cuposDisponibles: Math.min(p.cuposTotales, Math.max(0, p.cuposDisponibles - cantidad)) }
+          : p
+      )
+    );
+    this.guardar();
+  }
+
   private guardar(): void {
     try {
       localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(this.paquetes()));

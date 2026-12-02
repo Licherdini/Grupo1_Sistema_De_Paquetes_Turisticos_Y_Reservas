@@ -6,6 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { PreReserva, ReservasService } from '../../services/reservas.service';
+import { FacturacionService } from '../../services/facturacion.service';
 import { AuthService } from '../../services/auth.service';
 import {
   ConfirmacionDialogoComponent,
@@ -27,15 +28,11 @@ export class ReservasComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
+  private facturacionService = inject(FacturacionService);
 
   // Filtros reactivos en tiempo real (READ)
   public textoBusqueda = signal<string>('');
   public regionFiltro = signal<string>('Todas');
-
-  // Estado temporal para edición (UPDATE)
-  public codigoEnEdicion = signal<string | null>(null);
-  public pasajerosEdit = signal<number>(1);
-  public estadoEdit = signal<'Confirmada' | 'Pendiente' | 'Modificada'>('Confirmada');
 
   // Filtrado reactivo combinado por texto y región
   public reservasFiltradas = computed(() => {
@@ -66,46 +63,31 @@ export class ReservasComponent {
     });
 
     ref.afterClosed().subscribe((resultado: PreReserva | null) => {
-      if (resultado) {
-        this.reservasService.actualizarReservaCompleta(reserva.codigo, resultado);
-        this.snackBar.open(
-          `Reserva ${resultado.codigo} de "${resultado.cliente}" actualizada correctamente.`,
-          'Cerrar',
-          {
-            duration: 4000,
-            panelClass: ['snack-exito'],
-            horizontalPosition: 'center',
-            verticalPosition: 'bottom'
-          }
-        );
+      // Si el servicio rechaza el cambio (cupos o cupón) el motivo queda en mensajeNotificacion
+      if (resultado && this.reservasService.actualizarReserva(reserva.codigo, resultado)) {
+        this.avisar(`Reserva ${resultado.codigo} de "${resultado.cliente}" actualizada correctamente.`);
       }
     });
   }
 
-  public iniciarEdicion(reserva: PreReserva): void {
-    this.abrirDialogEdicion(reserva);
+  // Emite la factura de la reserva (Módulo 5) y abre la lista de facturas
+  public facturar(reserva: PreReserva): void {
+    const factura = this.facturacionService.facturarReserva(reserva);
+    if (!factura) {
+      this.avisar(`La reserva ${reserva.codigo} ya tiene una factura vigente.`);
+      return;
+    }
+    this.avisar(`Factura ${factura.idFactura} emitida para la reserva ${reserva.codigo}.`);
+    this.router.navigate(['/facturacion', 'facturas']);
   }
 
-  public guardarEdicion(codigo: string): void {
-    this.reservasService.actualizarReserva(codigo, this.pasajerosEdit(), this.estadoEdit());
-    this.codigoEnEdicion.set(null);
-    this.snackBar.open(`Reserva ${codigo} actualizada correctamente.`, 'Cerrar', {
-      duration: 3500,
+  private avisar(mensaje: string): void {
+    this.snackBar.open(mensaje, 'Cerrar', {
+      duration: 4000,
       panelClass: ['snack-exito'],
       horizontalPosition: 'center',
       verticalPosition: 'bottom'
     });
-  }
-
-  public cancelarEdicion(): void {
-    const cod = this.codigoEnEdicion();
-    this.codigoEnEdicion.set(null);
-    if (cod) {
-      this.reservasService.mensajeNotificacion.set(`Edición de la reserva "${cod}" cancelada.`);
-      setTimeout(() => this.reservasService.mensajeNotificacion.set(''), 3000);
-    } else {
-      this.reservasService.mensajeNotificacion.set('');
-    }
   }
 
   public async eliminar(codigo: string): Promise<void> {

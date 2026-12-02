@@ -19,6 +19,9 @@ import { ProveedoresHotelesComponent } from './components/proveedores/proveedore
 import { ModuloCotizacionesComponent } from './components/cotizaciones/cotizaciones.component';
 import { ReservasComponent } from './components/reservas/reservas.component';
 import { ModuloFacturacionComponent } from './components/facturacion/facturacion.component';
+import { ComprobantesComponent } from './components/facturacion/comprobantes/comprobantes.component';
+import { ResenasComponent } from './components/facturacion/resenas/resenas.component';
+import { AcercaDeComponent } from './components/acerca-de/acerca-de.component';
 import { PromocionesOfertasComponent } from './components/promociones/promociones-ofertas/promociones-ofertas.component';
 import { PromocionesCuponesComponent } from './components/promociones/promociones-cupones/promociones-cupones.component';
 import { authGuard } from './guards/auth.guard';
@@ -26,6 +29,7 @@ import { authGuard } from './guards/auth.guard';
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
+  { path: 'acerca-de', component: AcercaDeComponent },
   { path: 'principal', component: PrincipalComponent, canActivate: [authGuard] },
 
   // Módulo 1: Seguridad y Perfiles (Jhon Herrera)
@@ -84,7 +88,12 @@ export const routes: Routes = [
     component: ModuloLayoutComponent,
     canActivate: [authGuard],
     data: { moduloId: 5 },
-    children: [{ path: '', component: ModuloFacturacionComponent }]
+    children: [
+      { path: '', redirectTo: 'facturas', pathMatch: 'full' },
+      { path: 'facturas', component: ModuloFacturacionComponent },
+      { path: 'comprobantes', component: ComprobantesComponent },
+      { path: 'resenas', component: ResenasComponent }
+    ]
   },
 
   // Módulo 6: Promociones y Cupones (Matews Narvaez)

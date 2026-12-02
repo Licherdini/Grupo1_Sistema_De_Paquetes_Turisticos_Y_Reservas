@@ -1,6 +1,14 @@
 <p class="mb-3"><strong>Objetivo:</strong> {{ objetivo }}</p>
 
-<div class="row g-4">
+<div class="alert alert-info py-2 small" role="status" *ngIf="reservasService.mensajeNotificacion()">
+  {{ reservasService.mensajeNotificacion() }}
+</div>
+
+<div class="alert alert-warning py-2 small" *ngIf="!paqueteSeleccionado">
+  No hay paquetes en el catálogo. Registre uno en el Módulo 2.
+</div>
+
+<div class="row g-4" *ngIf="paqueteSeleccionado as paquete">
   <!-- COLUMNA IZQUIERDA: FORMULARIO REACTIVO DE COTIZACIÓN -->
   <div class="col-lg-7">
     <div class="superficie-vidrio p-3 p-md-4 h-100">
@@ -9,13 +17,13 @@
         <span
           class="badge"
           [ngClass]="{
-            'bg-success-subtle text-success-emphasis': paqueteSeleccionado.cuposDisponibles > 5,
+            'bg-success-subtle text-success-emphasis': paquete.cuposDisponibles > 5,
             'bg-warning-subtle text-warning-emphasis':
-              paqueteSeleccionado.cuposDisponibles > 0 && paqueteSeleccionado.cuposDisponibles <= 5,
-            'bg-danger-subtle text-danger-emphasis': paqueteSeleccionado.cuposDisponibles === 0
+              paquete.cuposDisponibles > 0 && paquete.cuposDisponibles <= 5,
+            'bg-danger-subtle text-danger-emphasis': paquete.cuposDisponibles === 0
           }"
         >
-          Cupos disponibles: {{ paqueteSeleccionado.cuposDisponibles }}
+          Cupos disponibles: {{ paquete.cuposDisponibles }}
         </span>
       </div>
 
@@ -54,8 +62,8 @@
             class="form-select campo-vidrio"
             [(ngModel)]="paqueteIdSeleccionado"
           >
-            <option *ngFor="let pkg of paquetesDisponibles" [value]="pkg.id">
-              {{ pkg.nombre }} 
+            <option *ngFor="let pkg of paquetesDisponibles" [ngValue]="pkg.id">
+              {{ pkg.nombre }}
             </option>
           </select>
         </div>
@@ -78,13 +86,13 @@
               type="number"
               class="form-control campo-vidrio text-center fw-bold"
               min="1"
-              [max]="paqueteSeleccionado.cuposDisponibles"
+              [max]="paquete.cuposDisponibles"
               [(ngModel)]="pasajeros"
             />
             <button
               type="button"
               class="btn btn-vidrio fw-bold"
-              [disabled]="pasajeros >= paqueteSeleccionado.cuposDisponibles"
+              [disabled]="pasajeros >= paquete.cuposDisponibles"
               (click)="cambiarPasajeros(1)"
             >
               +
@@ -101,10 +109,23 @@
             class="form-select campo-vidrio"
             [(ngModel)]="temporadaSeleccionada"
           >
-            <option value="Baja">Temporada Baja (-10% desc.)</option>
+            <option value="Baja">Temporada Baja (tarifa reducida)</option>
             <option value="Media">Temporada Media (Tarifa base)</option>
-            <option value="Alta">Temporada Alta (+20% recargo)</option>
+            <option value="Alta">Temporada Alta (tarifa con recargo)</option>
           </select>
+        </div>
+
+        <div class="col-12">
+          <label for="cotizacionCupon" class="form-label small fw-semibold">Cupón de descuento (opcional)</label>
+          <input
+            id="cotizacionCupon"
+            type="text"
+            class="form-control campo-vidrio text-uppercase"
+            placeholder="Ej.: UGVIAJA20"
+            [(ngModel)]="cuponCodigo"
+          />
+          <small class="text-danger" *ngIf="cuponInvalido()">El cupón no existe o está expirado.</small>
+          <small class="text-success" *ngIf="descuentoCupon() > 0">Cupón válido: {{ descuentoCupon() }} % de descuento.</small>
         </div>
 
         <div class="col-12">
@@ -144,9 +165,9 @@
       <div
         class="alert alerta-vidrio-aviso mt-3 mb-0 py-2 small"
         role="alert"
-        *ngIf="pasajeros > paqueteSeleccionado.cuposDisponibles"
+        *ngIf="pasajeros > paquete.cuposDisponibles"
       >
-        La cantidad solicitada ({{ pasajeros }}) supera los cupos disponibles ({{ paqueteSeleccionado.cuposDisponibles }}) para este paquete.
+        La cantidad solicitada ({{ pasajeros }}) supera los cupos disponibles ({{ paquete.cuposDisponibles }}) para este paquete.
       </div>
     </div>
   </div>
@@ -159,35 +180,43 @@
 
         <div class="bloque-resumen-vidrio p-3 mb-3">
           <small class="text-muted d-block">Paquete seleccionado</small>
-          <strong class="d-block mb-1">{{ paqueteSeleccionado.nombre }}</strong>
+          <strong class="d-block mb-1">{{ paquete.nombre }}</strong>
           <div class="d-flex flex-wrap gap-1">
-            <span class="badge bg-info-subtle text-info-emphasis">{{ paqueteSeleccionado.region }}</span>
-            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ paqueteSeleccionado.duracion }}</span>
+            <span class="badge bg-info-subtle text-info-emphasis">{{ paquete.region }}</span>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ paquete.duracion }}</span>
             <span class="badge bg-light text-dark border">Salida: {{ fechaSalida || 'Sin fecha' }}</span>
           </div>
         </div>
 
         <ul class="list-group list-group-flush lista-vidrio mb-3">
           <li class="list-group-item d-flex justify-content-between align-items-center small">
-            <span>Tarifa base por pasajero</span>
-            <strong>${{ paqueteSeleccionado.precioBase | number: '1.2-2' }}</strong>
+            <span>Tarifa por pasajero (temporada {{ temporadaSeleccionada }})</span>
+            <strong>${{ tarifaPorPasajero() | number: '1.2-2' }}</strong>
           </li>
           <li class="list-group-item d-flex justify-content-between align-items-center small">
-            <span>Pasajeros × Factor temporada ({{ temporadaSeleccionada }})</span>
-            <strong>{{ pasajeros }} × {{ obtenerFactorTemporada() }}x</strong>
+            <span>Pasajeros</span>
+            <strong>{{ pasajeros }}</strong>
           </li>
           <li class="list-group-item d-flex justify-content-between align-items-center small">
             <span>Subtotal paquete turístico</span>
-            <strong>${{ calcularSubtotalPaquete() | number: '1.2-2' }}</strong>
+            <strong>${{ desglose().subtotalPaquete | number: '1.2-2' }}</strong>
           </li>
           <li class="list-group-item d-flex justify-content-between align-items-center small">
             <span>Subtotal servicios adicionales</span>
-            <strong>${{ calcularSubtotalAdicionales() | number: '1.2-2' }}</strong>
+            <strong>${{ desglose().subtotalAdicionales | number: '1.2-2' }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center small">
+            <span>Descuento por cupón</span>
+            <strong>-${{ desglose().descuento | number: '1.2-2' }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center small">
+            <span>Impuestos y tasas (12 %)</span>
+            <strong>${{ desglose().impuesto | number: '1.2-2' }}</strong>
           </li>
           <li class="list-group-item fila-total-vidrio d-flex justify-content-between align-items-center">
             <span class="fw-bold">TOTAL ESTIMADO (USD)</span>
             <span class="fs-5 fw-bold valor-total-vidrio">
-              ${{ calcularTotal() | number: '1.2-2' }}
+              ${{ desglose().total | number: '1.2-2' }}
             </span>
           </li>
         </ul>

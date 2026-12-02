@@ -1,0 +1,72 @@
+<!-- Formulario embebido: crear o modificar (sin ventanas emergentes) -->
+<div class="superficie-vidrio p-3 mb-4">
+  <h6 class="fw-bold mb-3">{{ editandoId === null ? 'Registrar reseña' : 'Modificar reseña' }}</h6>
+  <div class="row g-2">
+    <div class="col-12 col-md-4">
+      <label for="resenaCliente" class="form-label small fw-semibold">Cliente</label>
+      <input id="resenaCliente" type="text" class="form-control" [(ngModel)]="borrador.cliente" />
+    </div>
+    <div class="col-12 col-md-5">
+      <label for="resenaPaquete" class="form-label small fw-semibold">Paquete turístico</label>
+      <select id="resenaPaquete" class="form-select" [(ngModel)]="borrador.paquete">
+        <option value="">Seleccione un paquete</option>
+        <option *ngFor="let paquete of paquetes" [value]="paquete">{{ paquete }}</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-3">
+      <label for="resenaPuntuacion" class="form-label small fw-semibold">Calificación</label>
+      <select id="resenaPuntuacion" class="form-select" [(ngModel)]="borrador.puntuacion">
+        <option *ngFor="let n of estrellas" [ngValue]="n">{{ n }} de 5</option>
+      </select>
+    </div>
+    <div class="col-12">
+      <label for="resenaComentario" class="form-label small fw-semibold">Comentario</label>
+      <textarea id="resenaComentario" rows="2" class="form-control" [(ngModel)]="borrador.comentario"></textarea>
+    </div>
+    <div class="col-12 d-flex gap-2 justify-content-end">
+      <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="editandoId !== null" (click)="cancelar()">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-dark btn-sm fw-semibold" [disabled]="!formularioValido()" (click)="guardar()">
+        {{ editandoId === null ? 'Publicar reseña' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="row g-2 mb-3">
+  <div class="col-12 col-md-4">
+    <label for="filtroEstrellas" class="form-label small fw-semibold">Filtrar por calificación</label>
+    <select id="filtroEstrellas" class="form-select" [(ngModel)]="filtroPuntuacion">
+      <option [ngValue]="0">Todas</option>
+      <option *ngFor="let n of estrellas" [ngValue]="n">{{ n }} de 5</option>
+    </select>
+  </div>
+  <div class="col-12 col-md-5">
+    <label for="filtroPaquete" class="form-label small fw-semibold">Filtrar por paquete</label>
+    <select id="filtroPaquete" class="form-select" [(ngModel)]="filtroPaquete">
+      <option value="">Todos los paquetes</option>
+      <option *ngFor="let paquete of paquetes" [value]="paquete">{{ paquete }}</option>
+    </select>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6" *ngFor="let resena of resenasFiltradas()">
+    <article class="superficie-vidrio h-100 p-3">
+      <div class="text-warning" [attr.aria-label]="resena.puntuacion + ' de 5 estrellas'">
+        <app-icono nombre="estrella" *ngFor="let n of estrellas" [relleno]="n <= resena.puntuacion" />
+      </div>
+      <strong class="d-block">{{ resena.cliente }}</strong>
+      <small class="d-block text-muted mb-2">{{ resena.paquete }}</small>
+      <p class="small">{{ resena.comentario }}</p>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-dark" (click)="editar(resena)">Modificar</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(resena)">Eliminar</button>
+      </div>
+    </article>
+  </div>
+  <div class="col-12 text-center text-muted py-3" *ngIf="resenasFiltradas().length === 0">
+    No hay reseñas con esos filtros.
+  </div>
+</div>

@@ -58,7 +58,7 @@
         <label for="dlgCategoria" class="form-label small fw-semibold">Categoría</label>
         <select id="dlgCategoria" name="categoria" class="form-select" [(ngModel)]="borrador.categoria">
           @for (cat of categorias; track cat) {
-            <option [value]="cat">{{ cat }}</option>
+            <option [value]="cat">{{ cat.length }} estrellas</option>
           }
         </select>
       </div>

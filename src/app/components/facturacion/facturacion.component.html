@@ -24,6 +24,12 @@
         Limpiar filtro
       </button>
     </div>
+    <div class="col-auto ms-auto">
+      <button type="button" class="btn btn-dark fw-semibold d-inline-flex align-items-center gap-1" (click)="abrirNueva()">
+        <app-icono nombre="mas" />
+        Nueva factura
+      </button>
+    </div>
   </div>
 
   <!-- Mensaje de notificación / retroalimentación -->
@@ -55,7 +61,7 @@
             </td>
             <td class="fw-semibold text-dark">{{ f.cliente }}</td>
             <td>
-              <div class="text-truncate text-secondary" style="max-width: 250px" [title]="f.paqueteTuristico">
+              <div class="text-truncate text-secondary" style="max-width: 140px" [title]="f.paqueteTuristico">
                 {{ f.paqueteTuristico }}
               </div>
             </td>
@@ -66,18 +72,27 @@
                 class="badge-estado"
                 [ngClass]="{
                   'badge-pagado': f.estadoPago === 'Pagado',
+                  'badge-parcial': f.estadoPago === 'Abono Parcial',
                   'badge-pendiente': f.estadoPago === 'Pendiente',
                   'badge-anulado': f.estadoPago === 'Anulado'
                 }"
               >
                 {{ f.estadoPago }}
               </span>
+              <small class="d-block text-muted mt-1">{{ f.metodoPago }}</small>
             </td>
             <td class="text-end">
-              <div class="btn-group btn-group-sm">
+              <div class="d-flex justify-content-end flex-wrap gap-1 acciones-factura">
+                <a
+                  class="btn btn-sm btn-outline-primary fw-semibold"
+                  routerLink="/facturacion/comprobantes"
+                  [queryParams]="{ factura: f.idFactura }"
+                >
+                  Voucher
+                </a>
                 <button
                   type="button"
-                  class="btn btn-outline-dark fw-semibold d-inline-flex align-items-center gap-1"
+                  class="btn btn-sm btn-outline-dark fw-semibold d-inline-flex align-items-center gap-1"
                   (click)="abrirModificar(f)"
                 >
                   <app-icono nombre="editar" />
@@ -85,7 +100,7 @@
                 </button>
                 <button
                   type="button"
-                  class="btn btn-outline-danger fw-semibold d-inline-flex align-items-center gap-1"
+                  class="btn btn-sm btn-outline-danger fw-semibold d-inline-flex align-items-center gap-1"
                   (click)="eliminar(f.idFactura)"
                 >
                   <app-icono nombre="papelera" />

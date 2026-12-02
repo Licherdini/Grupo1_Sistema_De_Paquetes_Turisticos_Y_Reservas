@@ -40,7 +40,7 @@
       <select id="filtroCategoriaH" class="form-select form-select-sm" [(ngModel)]="filtroCategoria" aria-label="Filtrar por categoría">
         <option value="Todas">Todas las categorías</option>
         @for (cat of categorias; track cat) {
-          <option [value]="cat">{{ cat }}</option>
+          <option [value]="cat">{{ cat.length }} estrellas</option>
         }
       </select>
     </div>
@@ -105,7 +105,7 @@
         <label for="hotelCategoria" class="form-label small fw-semibold">Categoría</label>
         <select id="hotelCategoria" class="form-select" [(ngModel)]="nuevoHotel.categoria">
           @for (cat of categorias; track cat) {
-            <option [value]="cat">{{ cat }}</option>
+            <option [value]="cat">{{ cat.length }} estrellas</option>
           }
         </select>
       </div>
@@ -188,7 +188,11 @@
 
         <!-- Detalles del convenio -->
         <div class="d-flex flex-wrap gap-2 mb-3">
-          <span class="categoria-hotel">{{ hotel.categoria }}</span>
+          <span class="categoria-hotel text-warning" [attr.aria-label]="hotel.categoria.length + ' estrellas'">
+            @for (estrella of hotel.categoria.split(''); track $index) {
+              <app-icono nombre="estrella" [relleno]="true" />
+            }
+          </span>
           <span class="badge d-inline-flex align-items-center gap-1" [ngClass]="claseColorRegimen(hotel.regimen)">
             <app-icono nombre="cubiertos" />
             {{ hotel.regimen }}

@@ -1,0 +1,41 @@
+<div class="row mb-3">
+  <div class="col-12 col-md-6">
+    <label for="voucherFactura" class="form-label small fw-semibold">Factura</label>
+    <select id="voucherFactura" class="form-select" [(ngModel)]="seleccionada">
+      <option value="">Seleccione una factura</option>
+      <option *ngFor="let f of facturacionService.obtenerFacturas()" [value]="f.idFactura">
+        {{ f.idFactura }} - {{ f.cliente }} ({{ f.estadoPago }})
+      </option>
+    </select>
+  </div>
+</div>
+
+<ng-container *ngIf="factura as f">
+  <div class="alert alert-warning py-2 small" *ngIf="!pagoConfirmado(f)">
+    La factura {{ f.idFactura }} está en estado {{ f.estadoPago }}. El voucher se emite al registrar un pago o abono.
+  </div>
+
+  <article class="voucher-ejecutivo rounded-3 p-4" *ngIf="pagoConfirmado(f)">
+    <div class="d-flex justify-content-between flex-wrap gap-2 border-bottom pb-3 mb-3">
+      <div>
+        <strong class="voucher-empresa">ANDESTRAVEL UG</strong>
+        <small class="d-block text-muted">Comprobante electrónico de reserva</small>
+      </div>
+      <span class="codigo-factura align-self-start">{{ codigoVoucher(f) }}</span>
+    </div>
+    <div class="row g-3 small">
+      <div class="col-sm-6"><span class="text-muted d-block">Pasajero titular</span><strong>{{ f.cliente }}</strong></div>
+      <div class="col-sm-6"><span class="text-muted d-block">Paquete turístico</span><strong>{{ f.paqueteTuristico }}</strong></div>
+      <div class="col-sm-6"><span class="text-muted d-block">Factura</span><strong>{{ f.idFactura }}</strong></div>
+      <div class="col-sm-6" *ngIf="f.reservaCodigo"><span class="text-muted d-block">Reserva</span><strong>{{ f.reservaCodigo }}</strong></div>
+      <div class="col-sm-6"><span class="text-muted d-block">Fecha de emisión</span><strong>{{ f.fechaEmision }}</strong></div>
+      <div class="col-sm-6"><span class="text-muted d-block">Método de pago</span><strong>{{ f.metodoPago }}</strong></div>
+      <div class="col-sm-6"><span class="text-muted d-block">Monto total</span><strong>${{ f.montoTotal | number: '1.2-2' }}</strong></div>
+    </div>
+    <div class="text-end mt-3">
+      <span class="sello-elegante" [ngClass]="f.estadoPago === 'Pagado' ? 'sello-pagado' : 'sello-parcial'">
+        {{ f.estadoPago }}
+      </span>
+    </div>
+  </article>
+</ng-container>

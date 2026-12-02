@@ -32,7 +32,7 @@
   <nav id="menu-principal" class="header-actions" [ngClass]="{ 'menu-abierto': menuAbierto }">
     <!-- Sin sesión -->
     <ng-container *ngIf="!authService.estaLogueado()">
-      <button type="button" class="btn btn-outline-dark btn-sm px-3 fw-semibold" (click)="cerrarMenu()">
+      <button type="button" class="btn btn-outline-dark btn-sm px-3 fw-semibold" (click)="irAAcercaDe()">
         Acerca de
       </button>
       <button type="button" class="btn btn-dark btn-sm px-3 fw-semibold" (click)="irALogin()">

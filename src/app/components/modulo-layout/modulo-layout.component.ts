@@ -1,6 +1,6 @@
 /* ==========================================================================
    ARCHIVO: src/app/components/modulo-layout/modulo-layout.component.ts
-   FUNCIÓN: Layout compartido por los 5 módulos: encabezado del
+   FUNCIÓN: Layout compartido por los 6 módulos: encabezado del
             módulo, submenú. El módulo se identifica con data: { moduloId } en app.routes.ts.
    ========================================================================== */
 
