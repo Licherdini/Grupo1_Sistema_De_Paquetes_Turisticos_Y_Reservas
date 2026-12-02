@@ -47,9 +47,8 @@ export class AuthService {
   public usuarioValido: string = 'admin';
   public claveValida: string = '12345';
 
-  // 2. Perfiles registrados (simulación académica de una base de usuarios).
-  //    Es un signal: la tabla del Módulo 1 se actualiza sola al crear, modificar o eliminar.
-  //    Vive solo en memoria: al reiniciar la aplicación vuelve a este estado inicial.
+  // 2. Perfiles registrados 
+  //    La tabla del Módulo 1 se actualiza sola al crear, modificar o eliminar.
   public perfiles = signal<PerfilUsuario[]>([
     {
       usuario: this.usuarioValido,
